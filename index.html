@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exame de Sangue Moral — A Igreja do Diabo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  const EMAILJS_PUBLIC_KEY  = 'SUA_PUBLIC_KEY';
+  const EMAILJS_SERVICE_ID  = 'SUA_SERVICE_ID';
+  const EMAILJS_TEMPLATE_ID = 'SEU_TEMPLATE_ID';
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+</script>
+<style>
+
+  :root {
+    --burgundy: #6D1A2A;
+    --burgundy-dark: #4A0F1A;
+    --burgundy-light: #9B2D42;
+    --offwhite: #F8F4EF;
+    --offwhite-dark: #EDE7DF;
+    --ink: #2A1018;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--offwhite);
+    min-height: 100vh;
+    font-family: 'Crimson Pro', Georgia, serif;
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(109,26,42,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 30%, rgba(109,26,42,0.04) 0%, transparent 50%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .page {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 3rem 1rem;
+  }
+
+  .ornament-top {
+    width: 100%; max-width: 700px;
+    text-align: center; color: var(--burgundy);
+    font-size: 27px; letter-spacing: 8px;
+    margin-bottom: 2rem; opacity: 0.35;
+  }
+
+  .main-card {
+    width: 100%; max-width: 700px;
+    background: var(--offwhite); border-radius: 2px;
+    box-shadow: 0 0 0 1px var(--burgundy), 0 0 0 4px rgba(109,26,42,0.1), 0 20px 60px rgba(109,26,42,0.12);
+    position: relative; overflow: hidden;
+  }
+  .card-inner { position: relative; z-index: 1; padding: 3rem 3.5rem; }
+
+  .lab-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--burgundy-dark); color: #F8D8DE;
+    font-family: 'DM Mono', monospace; font-size: 14px;
+    letter-spacing: 2px; padding: 5px 14px;
+    border-radius: 1px; margin-bottom: 1.5rem; text-transform: uppercase;
+  }
+  .lab-badge::before { content: '⬥'; color: var(--burgundy-light); }
+
+  h1 {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 46px; color: var(--burgundy-dark);
+    line-height: 1.1; margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-style: italic; font-size: 22px; color: #7A3A48;
+    margin-bottom: 2.5rem; padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(109,26,42,0.2);
+  }
+
+  /* ── TELA DE NOME ── */
+  .name-label { font-size: 24px; color: var(--ink); margin-bottom: 1rem; line-height: 1.6; }
+  .name-input {
+    width: 100%; background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(109,26,42,0.3); border-radius: 1px;
+    padding: 14px 18px; font-family: 'Crimson Pro', serif;
+    font-size: 24px; color: var(--ink); outline: none; margin-bottom: 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .name-input:focus { border-color: var(--burgundy); }
+  .name-input::placeholder { color: rgba(109,26,42,0.35); font-style: italic; }
+  .start-btn {
+    width: 100%; padding: 14px;
+    background: var(--burgundy-dark); color: #F8D8DE;
+    border: none; border-radius: 1px; cursor: pointer;
+    font-family: 'Crimson Pro', serif; font-size: 24px; font-style: italic;
+    letter-spacing: 1px; transition: all 0.2s;
+  }
+  .start-btn:hover { background: var(--burgundy); }
+
+  /* ── PROGRESSO ── */
+  .progress-area { margin-bottom: 2rem; }
+  .progress-meta {
+    display: flex; justify-content: space-between;
+    font-family: 'DM Mono', monospace; font-size: 15px;
+    color: #9B5060; margin-bottom: 8px; letter-spacing: 0.5px;
+  }
+  .progress-track { height: 3px; background: rgba(109,26,42,0.15); border-radius: 2px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--burgundy-dark), var(--burgundy-light));
+    border-radius: 2px; transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── PERGUNTA ── */
+  .q-text { font-size: 27px; font-weight: 400; color: var(--ink); line-height: 1.7; margin-bottom: 1.8rem; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    background: rgba(255,255,255,0.6); border: 1px solid rgba(109,26,42,0.2);
+    border-radius: 1px; padding: 14px 18px;
+    font-family: 'Crimson Pro', serif; font-size: 23px; color: var(--ink);
+    cursor: pointer; text-align: left; line-height: 1.5; transition: all 0.2s;
+  }
+  .opt:hover { background: rgba(255,255,255,0.9); border-color: var(--burgundy); transform: translateX(4px); }
+  .opt.selected-v { background: rgba(109,26,42,0.08); border-color: var(--burgundy); color: var(--burgundy-dark); }
+  .opt.selected-v::before { content: '✦ '; color: var(--burgundy-light); }
+  .opt.selected-p { background: rgba(74,15,26,0.12); border-color: var(--burgundy-dark); color: var(--burgundy-dark); }
+  .opt.selected-p::before { content: '✧ '; color: var(--burgundy); }
+
+  /* ── DIVISOR ── */
+  .divider { text-align: center; color: var(--burgundy); font-size: 19px; letter-spacing: 10px; margin: 2.5rem 0; opacity: 0.3; }
+
+  /* ── RESULTADO ── */
+  #result-sec { display: none; }
+  .result-headline { font-family: 'Cinzel Decorative', cursive; font-size: 38px; color: var(--burgundy-dark); margin-bottom: 8px; line-height: 1.2; }
+  .result-sub { font-style: italic; font-size: 23px; color: #7A3A48; margin-bottom: 2.5rem; line-height: 1.6; }
+
+  /* ── TERMÔMETRO ── */
+  .thermo-section {
+    display: flex; gap: 2.5rem; align-items: flex-start;
+    margin-bottom: 2.5rem; padding: 2rem;
+    background: rgba(255,255,255,0.5); border: 1px solid rgba(109,26,42,0.15); border-radius: 1px;
+  }
+  .thermo-container { display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; }
+  .thermo-lbl { font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: 1.5px; color: #9B5060; text-transform: uppercase; }
+  .thermo { position: relative; width: 36px; height: 200px; }
+  .thermo-glass {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: 26px; width: 20px; height: 170px;
+    background: rgba(255,255,255,0.7); border: 1.5px solid rgba(109,26,42,0.25);
+    border-radius: 10px 10px 0 0; overflow: hidden;
+  }
+  .thermo-mercury { position: absolute; bottom: 0; width: 100%; transition: height 1.4s cubic-bezier(.4,0,.2,1), background-color 1.4s ease; }
+  .thermo-bulb {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1.5px solid rgba(109,26,42,0.25); transition: background-color 1.4s ease;
+  }
+  .thermo-scale {
+    position: absolute; right: -52px; bottom: 26px; height: 170px;
+    display: flex; flex-direction: column; justify-content: space-between; pointer-events: none;
+  }
+  .tick-row { display: flex; align-items: center; gap: 4px; }
+  .tick-mark { width: 6px; height: 1px; background: rgba(109,26,42,0.35); }
+  .tick-txt { font-family: 'DM Mono', monospace; font-size: 12px; color: #9B5060; white-space: nowrap; }
+  .thermo-stats { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+  .stat-label { font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px; color: var(--burgundy); }
+  .stat-track { height: 6px; background: rgba(109,26,42,0.1); border-radius: 2px; overflow: hidden; margin-bottom: 4px; }
+  .stat-fill { height: 100%; border-radius: 2px; transition: width 1.4s cubic-bezier(.4,0,.2,1); }
+  .fill-v { background: linear-gradient(90deg, var(--burgundy-dark), var(--burgundy-light)); }
+  .fill-p { background: linear-gradient(90deg, var(--burgundy-dark), var(--burgundy)); }
+  .stat-pct { font-family: 'DM Mono', monospace; font-size: 30px; font-weight: 300; color: var(--ink); }
+
+  /* ── DIAGNÓSTICO ── */
+  .verdict-box {
+    background: var(--burgundy-dark); color: var(--offwhite);
+    padding: 1.5rem 2rem; border-radius: 1px; margin-bottom: 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .verdict-box::before {
+    content: '"'; position: absolute; top: -10px; left: 12px;
+    font-family: 'Cinzel Decorative', cursive; font-size: 81px;
+    color: rgba(248,244,239,0.08); line-height: 1;
+  }
+  .verdict-lbl { font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: 2px; color: rgba(248,244,239,0.5); margin-bottom: 8px; text-transform: uppercase; }
+  .verdict-text { font-size: 23px; line-height: 1.8; position: relative; z-index: 1; color: var(--offwhite); }
+
+  /* ── REMÉDIO ── */
+  .medicine-box {
+    border: 1.5px solid var(--burgundy); background: var(--offwhite);
+    border-radius: 2px; margin-bottom: 2rem; overflow: hidden;
+  }
+  .medicine-header {
+    background: var(--burgundy); padding: 10px 18px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .medicine-rx { font-family: 'Cinzel Decorative', cursive; font-size: 43px; color: var(--offwhite); line-height: 1; }
+  .medicine-header-text { flex: 1; }
+  .medicine-name { font-family: 'DM Mono', monospace; font-size: 15px; letter-spacing: 2px; color: rgba(248,244,239,0.9); text-transform: uppercase; }
+  .medicine-subtitle { font-size: 18px; color: rgba(248,244,239,0.65); font-style: italic; }
+  .medicine-body { padding: 1.25rem 1.5rem; }
+  .medicine-dosage { font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: 1px; color: #9B5060; text-transform: uppercase; margin-bottom: 8px; }
+  .medicine-instruction { font-size: 22px; color: var(--ink); line-height: 1.7; margin-bottom: 10px; }
+  .medicine-warning {
+    padding: 8px 12px; background: rgba(109,26,42,0.06);
+    border-left: 2px solid var(--burgundy-light);
+    font-size: 18px; color: #7A3A48; font-style: italic; line-height: 1.5;
+  }
+  .medicine-pill-row { display: flex; gap: 6px; margin-top: 14px; align-items: center; }
+  .pill { width: 32px; height: 15px; border-radius: 8px; background: rgba(109,26,42,0.15); }
+  .pill.active { background: var(--burgundy); }
+  .pill-label { font-family: 'DM Mono', monospace; font-size: 14px; color: #9B5060; margin-left: 6px; }
+
+  /* ── REINICIAR ── */
+  .restart-btn {
+    display: block; width: 100%; background: transparent;
+    border: 1px solid rgba(109,26,42,0.3); padding: 12px;
+    font-family: 'Crimson Pro', serif; font-size: 22px; font-style: italic;
+    color: #9B5060; cursor: pointer; letter-spacing: 1px; transition: all 0.2s; border-radius: 1px;
+  }
+  .restart-btn:hover { background: rgba(109,26,42,0.08); border-color: var(--burgundy); color: var(--burgundy-dark); }
+
+  /* ── EMAIL ── */
+  .email-box {
+    border: 1px solid rgba(109,26,42,0.2); border-radius: 1px;
+    padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
+    background: rgba(255,255,255,0.5);
+  }
+  .email-label { font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 1.5px; color: #9B5060; text-transform: uppercase; margin-bottom: 10px; }
+  .email-row { display: flex; gap: 10px; }
+  .email-input {
+    flex: 1; background: rgba(255,255,255,0.8);
+    border: 1px solid rgba(109,26,42,0.25); border-radius: 1px;
+    padding: 12px 16px; font-family: 'Crimson Pro', serif;
+    font-size: 20px; color: var(--ink); outline: none; transition: border-color 0.2s;
+  }
+  .email-input:focus { border-color: var(--burgundy); }
+  .email-input::placeholder { color: rgba(109,26,42,0.3); font-style: italic; }
+  .email-send-btn {
+    background: var(--burgundy-dark); color: #F8D8DE;
+    border: none; border-radius: 1px; padding: 12px 20px;
+    font-family: 'Crimson Pro', serif; font-size: 18px; font-style: italic;
+    cursor: pointer; white-space: nowrap; transition: all 0.2s;
+  }
+  .email-send-btn:hover { background: var(--burgundy); }
+  .email-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .email-status { margin-top: 8px; font-size: 16px; font-style: italic; display: none; }
+  .email-status.ok { color: #3A6B35; }
+  .email-status.err { color: var(--burgundy); }
+
+  /* ── RODAPÉ ── */
+  .footer {
+    margin-top: 2rem; font-family: 'DM Mono', monospace; font-size: 14px;
+    color: rgba(109,26,42,0.3); letter-spacing: 2px; text-align: center; text-transform: uppercase;
+  }
+
+  /* ── BOTÃO HISTÓRICO ── */
+  .history-btn {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--burgundy-dark); color: #F8D8DE;
+    border: none; border-radius: 1px; padding: 9px 18px;
+    font-family: 'DM Mono', monospace; font-size: 14px;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    cursor: pointer; z-index: 100;
+    box-shadow: 0 4px 16px rgba(109,26,42,0.3); transition: all 0.2s;
+  }
+  .history-btn:hover { background: var(--burgundy); }
+
+  /* ── OVERLAY ── */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(42,16,24,0.55); z-index: 200;
+    align-items: center; justify-content: center; padding: 1rem;
+  }
+  .overlay.active { display: flex; }
+  .overlay-card {
+    background: var(--offwhite); border: 1px solid var(--burgundy);
+    border-radius: 2px; width: 100%; max-width: 600px;
+    max-height: 85vh; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 20px 60px rgba(109,26,42,0.3);
+  }
+  .overlay-header {
+    background: var(--burgundy-dark); color: #F8D8DE;
+    padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .overlay-title { font-family: 'Cinzel Decorative', cursive; font-size: 38px; }
+  .overlay-close {
+    background: transparent; border: 1px solid rgba(248,216,222,0.3);
+    color: #F8D8DE; cursor: pointer; padding: 4px 12px;
+    font-family: 'DM Mono', monospace; font-size: 15px; border-radius: 1px; transition: all 0.2s;
+  }
+  .overlay-close:hover { background: rgba(248,216,222,0.1); }
+  .overlay-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+
+  /* senha */
+  .pwd-label { font-size: 23px; color: var(--ink); margin-bottom: 1rem; font-style: italic; }
+  .pwd-input {
+    width: 100%; background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(109,26,42,0.3); border-radius: 1px;
+    padding: 12px 16px; font-family: 'DM Mono', monospace;
+    font-size: 24px; color: var(--ink); outline: none;
+    letter-spacing: 6px; margin-bottom: 1rem; transition: border-color 0.2s;
+  }
+  .pwd-input:focus { border-color: var(--burgundy); }
+  .pwd-btn {
+    width: 100%; padding: 12px; background: var(--burgundy-dark); color: #F8D8DE;
+    border: none; border-radius: 1px; cursor: pointer;
+    font-family: 'Crimson Pro', serif; font-size: 23px; font-style: italic; transition: all 0.2s;
+  }
+  .pwd-btn:hover { background: var(--burgundy); }
+  .pwd-error { font-size: 19px; color: var(--burgundy); margin-top: 8px; font-style: italic; display: none; }
+
+  /* histórico */
+  .history-screen { display: none; }
+  .history-stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .h-stat {
+    flex: 1; min-width: 100px; background: rgba(109,26,42,0.06);
+    border: 1px solid rgba(109,26,42,0.15); border-radius: 1px; padding: 1rem; text-align: center;
+  }
+  .h-stat-num { font-family: 'Cinzel Decorative', cursive; font-size: 49px; color: var(--burgundy-dark); line-height: 1; }
+  .h-stat-lbl { font-family: 'DM Mono', monospace; font-size: 12px; color: #9B5060; letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .h-entry {
+    background: rgba(255,255,255,0.6); border: 1px solid rgba(109,26,42,0.15);
+    border-radius: 1px; padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .h-name { font-size: 23px; font-weight: 600; color: var(--ink); }
+  .h-result { font-size: 18px; font-style: italic; color: #7A3A48; }
+  .h-pcts { font-family: 'DM Mono', monospace; font-size: 15px; color: #9B5060; white-space: nowrap; }
+  .h-empty { font-style: italic; color: #9B5060; font-size: 22px; text-align: center; padding: 2rem; }
+  .clear-btn {
+    margin-top: 1rem; width: 100%; padding: 10px;
+    background: transparent; border: 1px solid rgba(109,26,42,0.2);
+    font-family: 'DM Mono', monospace; font-size: 14px;
+    color: #9B5060; cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+    border-radius: 1px; transition: all 0.2s;
+  }
+  .clear-btn:hover { background: rgba(109,26,42,0.06); color: var(--burgundy); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="ornament-top">✦ ✦ ✦ ✦ ✦</div>
+
+  <div class="main-card">
+    <div class="card-inner">
+      <div class="lab-badge">Laboratório de Análise Moral</div>
+      <h1>Exame de Sangue Moral</h1>
+      <p class="subtitle">Baseado em "A Igreja do Diabo" — Machado de Assis<br>Responda com sinceridade. Seu sangue não mente.</p>
+
+      <!-- TELA 1: NOME -->
+      <div id="name-sec">
+        <p class="name-label">Antes de iniciar o exame, informe o nome do paciente:</p>
+        <input class="name-input" id="name-input" type="text" placeholder="Seu nome completo..." maxlength="60" />
+        <button class="start-btn" onclick="startQuiz()">Iniciar o Exame →</button>
+      </div>
+
+      <!-- TELA 2: QUIZ -->
+      <div id="quiz-sec" style="display:none">
+        <div class="progress-area">
+          <div class="progress-meta">
+            <span id="q-label">Pergunta 1 de 10</span>
+            <span id="q-pct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+        </div>
+        <p class="q-text" id="q-text"></p>
+        <div class="opts" id="opts"></div>
+      </div>
+
+      <!-- TELA 3: RESULTADO -->
+      <div id="result-sec">
+        <p class="result-headline" id="r-title"></p>
+        <p class="result-sub" id="r-sub"></p>
+
+        <div class="thermo-section">
+          <div class="thermo-container">
+            <span class="thermo-lbl">Termômetro</span>
+            <div class="thermo">
+              <div class="thermo-glass">
+                <div class="thermo-mercury" id="t-mercury" style="height:0%"></div>
+              </div>
+              <div class="thermo-bulb" id="t-bulb"></div>
+              <div class="thermo-scale">
+                <div class="tick-row"><div class="tick-mark"></div><span class="tick-txt">virtuoso</span></div>
+                <div class="tick-row"><div class="tick-mark"></div><span class="tick-txt">neutro</span></div>
+                <div class="tick-row"><div class="tick-mark"></div><span class="tick-txt">vicioso</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="thermo-stats">
+            <div>
+              <div class="stat-label">Virtudes</div>
+              <div class="stat-track"><div class="stat-fill fill-v" id="bar-v" style="width:0%"></div></div>
+              <div class="stat-pct" id="pct-v">0%</div>
+            </div>
+            <div>
+              <div class="stat-label">Vícios</div>
+              <div class="stat-track"><div class="stat-fill fill-p" id="bar-p" style="width:0%"></div></div>
+              <div class="stat-pct" id="pct-p">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict-box">
+          <div class="verdict-lbl">Diagnóstico do examinador</div>
+          <p class="verdict-text" id="verdict-text"></p>
+        </div>
+
+        <div class="medicine-box">
+          <div class="medicine-header">
+            <div class="medicine-rx">Rx</div>
+            <div class="medicine-header-text">
+              <div class="medicine-name">Vicium Extremus</div>
+              <div class="medicine-subtitle">Comprimido intensificador de vícios — dose prescrita</div>
+            </div>
+          </div>
+          <div class="medicine-body">
+            <div class="medicine-dosage">Prescrição · Laboratório Moral — A Igreja do Diabo</div>
+            <p class="medicine-instruction" id="med-instruction"></p>
+            <div class="medicine-warning" id="med-warning"></div>
+            <div class="medicine-pill-row">
+              <div id="pill-row"></div>
+              <span class="pill-label" id="pill-label"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider">✦ ✦ ✦</div>
+
+        <!-- EMAIL -->
+        <div class="email-box">
+          <div class="email-label">⬥ Receber resultado por e-mail</div>
+          <div class="email-row">
+            <input class="email-input" id="email-input" type="email" placeholder="seu@email.com" />
+            <button class="email-send-btn" id="email-btn" onclick="sendEmail()">Enviar →</button>
+          </div>
+          <p class="email-status" id="email-status"></p>
+        </div>
+
+        <button class="restart-btn" onclick="restart()">↩ Novo paciente</button>
+      </div>
+
+    </div>
+  </div>
+
+  <p class="footer">Feira Inova Mathias · A Igreja do Diabo · Machado de Assis</p>
+</div>
+
+<!-- BOTÃO HISTÓRICO -->
+<button class="history-btn" onclick="openHistory()">⬥ Histórico</button>
+
+<!-- OVERLAY HISTÓRICO -->
+<div class="overlay" id="history-overlay">
+  <div class="overlay-card">
+    <div class="overlay-header">
+      <span class="overlay-title">Histórico de Exames</span>
+      <button class="overlay-close" onclick="closeHistory()">✕ Fechar</button>
+    </div>
+    <div class="overlay-body">
+      <div id="pwd-screen">
+        <p class="pwd-label">Área restrita ao apresentador. Digite a senha para acessar:</p>
+        <input class="pwd-input" id="pwd-input" type="password" placeholder="••••" maxlength="20" onkeydown="if(event.key==='Enter')checkPwd()" />
+        <button class="pwd-btn" onclick="checkPwd()">Acessar →</button>
+        <p class="pwd-error" id="pwd-error">Senha incorreta. Tente novamente.</p>
+      </div>
+      <div class="history-screen" id="history-screen">
+        <div class="history-stats">
+          <div class="h-stat"><div class="h-stat-num" id="h-total">0</div><div class="h-stat-lbl">Total de exames</div></div>
+          <div class="h-stat"><div class="h-stat-num" id="h-virtuous">0</div><div class="h-stat-lbl">Virtuosos</div></div>
+          <div class="h-stat"><div class="h-stat-num" id="h-vice">0</div><div class="h-stat-lbl">Convertidos</div></div>
+          <div class="h-stat"><div class="h-stat-num" id="h-mixed">0</div><div class="h-stat-lbl">Contraditórios</div></div>
+        </div>
+        <div class="history-list" id="history-list"></div>
+        <button class="clear-btn" onclick="clearHistory()">⬥ Limpar histórico</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SENHA = '1234';
+
+const qs = [
+  {
+    text: "No conto, o Diabo desce à Terra para fundar sua própria igreja, pregando que vícios são virtudes. Se você fosse um dos primeiros a ouvir esse sermão, como reagiria?",
+    opts: [
+      { t: "Ignoraria — nenhuma promessa do Diabo pode ser boa.", v: true },
+      { t: "Escutaria com interesse — toda ideia nova merece atenção.", v: false },
+      { t: "Me converteria na hora — se o mal vira virtude, por que resistir?", v: false },
+      { t: "Denunciaria ao padre da cidade imediatamente.", v: true }
+    ]
+  },
+  {
+    text: "O Diabo rebatiza a avareza de 'prudência financeira' e a mentira de 'imaginação elevada'. O que você acha dessa inversão?",
+    opts: [
+      { t: "É perigoso — renomear o vício não elimina o dano que ele causa.", v: true },
+      { t: "Faz sentido — tudo depende da perspectiva de quem olha.", v: false },
+      { t: "Genial — a moral sempre foi uma questão de narrativa e poder.", v: false },
+      { t: "Interessante filosoficamente, mas moralmente inaceitável.", v: true }
+    ]
+  },
+  {
+    text: "O Diabo argumenta que a humildade excessiva é, no fundo, orgulho disfarçado. Você acredita que as virtudes podem esconder vícios?",
+    opts: [
+      { t: "Não — humildade genuína é uma virtude real e inconfundível.", v: true },
+      { t: "Em parte — há quem use a aparência de virtude para chamar atenção.", v: false },
+      { t: "Concordo totalmente — toda virtude esconde um vício secreto.", v: false },
+      { t: "A questão é válida, mas não justifica abandonar a humildade.", v: true }
+    ]
+  },
+  {
+    text: "Os fiéis da Igreja do Diabo começam a praticar virtudes às escondidas, sem conseguir abandonar o bem. O que isso revela?",
+    opts: [
+      { t: "Que a bondade é inata — impossível suprimir completamente.", v: true },
+      { t: "Que as pessoas são hipócritas e incapazes de coerência.", v: false },
+      { t: "Que a moral é só uma máscara social sem essência real.", v: false },
+      { t: "Que nenhuma doutrina domina por completo o ser humano.", v: true }
+    ]
+  },
+  {
+    text: "O Diabo fica frustrado ao ver seus fiéis misturando vício e virtude. Se você fosse o Diabo, o que faria?",
+    opts: [
+      { t: "Aceitaria a derrota — a complexidade humana não tem solução.", v: true },
+      { t: "Criaria regras mais rígidas para garantir a pureza do vício.", v: false },
+      { t: "Usaria recompensas maiores para seduzir os indecisos.", v: false },
+      { t: "Estudaria melhor a natureza humana antes de tentar de novo.", v: true }
+    ]
+  },
+  {
+    text: "Deus responde ao Diabo com um sorriso, dizendo que as contradições humanas já estavam previstas. O que isso significa para você?",
+    opts: [
+      { t: "Que o livre-arbítrio é real — e a responsabilidade pelas escolhas também.", v: true },
+      { t: "Que tudo está predestinado — nossas escolhas não importam.", v: false },
+      { t: "Que a moral é uma ilusão conveniente criada para nos controlar.", v: false },
+      { t: "Que a imperfeição humana faz parte de algo maior que não entendemos.", v: true }
+    ]
+  },
+  {
+    text: "No conto, a crueldade é chamada de 'firmeza de caráter'. Se alguém usasse esse argumento para justificar uma atitude cruel, como você reagiria?",
+    opts: [
+      { t: "Rebateria diretamente — crueldade não tem nome bonito.", v: true },
+      { t: "Ficaria em dúvida — talvez a pessoa tivesse algum ponto.", v: false },
+      { t: "Aceitaria — às vezes a dureza realmente é necessária.", v: false },
+      { t: "Ouviria, mas não mudaria minha opinião sobre o ato.", v: true }
+    ]
+  },
+  {
+    text: "O Diabo convence multidões com discursos que invertem o sentido das palavras. Você acredita que pode ser manipulado por um bom argumento?",
+    opts: [
+      { t: "Não — tenho senso crítico suficiente para identificar manipulação.", v: true },
+      { t: "Sim — um argumento bem construído pode confundir qualquer um.", v: false },
+      { t: "Depende de o quanto eu quero acreditar no que estou ouvindo.", v: false },
+      { t: "Posso ser persuadido, mas sempre verifico com minha consciência.", v: true }
+    ]
+  },
+  {
+    text: "O Diabo prega que a inveja é apenas 'admiração com ambição'. Você já sentiu inveja e tentou justificá-la de outra forma?",
+    opts: [
+      { t: "Não — reconheço a inveja pelo nome e tento superá-la.", v: true },
+      { t: "Já chamei de 'inspiração' para não me sentir mal.", v: false },
+      { t: "Sim, e não vejo problema — renomear ajuda a lidar melhor.", v: false },
+      { t: "Às vezes, mas percebo quando faço isso e me corrijo.", v: true }
+    ]
+  },
+  {
+    text: "Ao final do conto, o Diabo percebe que não consegue corromper completamente a humanidade. Qual é a sua conclusão sobre o ser humano?",
+    opts: [
+      { t: "Temos uma essência de bondade que resiste mesmo às piores tentações.", v: true },
+      { t: "Somos fundamentalmente egoístas — agimos bem só quando convém.", v: false },
+      { t: "Bem e mal são construções culturais sem valor real.", v: false },
+      { t: "Somos contraditórios, mas é essa contradição que nos torna humanos.", v: true }
+    ]
+  }
+];
+
+let cur = 0, virtues = 0, vices = 0, currentName = '';
+let currentResult = {};
+let history = [];
+try { history = JSON.parse(localStorage.getItem('quiz_history') || '[]'); } catch(e) { history = []; }
+
+function startQuiz() {
+  const n = document.getElementById('name-input').value.trim();
+  if (!n) { document.getElementById('name-input').focus(); return; }
+  currentName = n;
+  document.getElementById('name-sec').style.display = 'none';
+  document.getElementById('quiz-sec').style.display = 'block';
+  cur = 0; virtues = 0; vices = 0;
+  render();
+}
+document.getElementById('name-input').addEventListener('keydown', e => { if (e.key === 'Enter') startQuiz(); });
+
+function render() {
+  const q = qs[cur];
+  const pct = Math.round((cur / qs.length) * 100);
+  document.getElementById('q-label').textContent = `Pergunta ${cur + 1} de ${qs.length}`;
+  document.getElementById('q-pct').textContent = pct + '%';
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('q-text').textContent = q.text;
+  const c = document.getElementById('opts');
+  c.innerHTML = '';
+  q.opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o.t;
+    b.onclick = () => pick(o, b);
+    c.appendChild(b);
+  });
+}
+
+function pick(opt, btn) {
+  document.querySelectorAll('.opt').forEach(b => b.onclick = null);
+  if (opt.v) { virtues++; btn.className = 'opt selected-v'; }
+  else        { vices++;   btn.className = 'opt selected-p'; }
+  setTimeout(() => { cur++; cur < qs.length ? render() : showResult(); }, 550);
+}
+
+function showResult() {
+  document.getElementById('quiz-sec').style.display = 'none';
+  document.getElementById('result-sec').style.display = 'block';
+
+  const total = virtues + vices;
+  const vPct = Math.round((virtues / total) * 100);
+  const pPct = 100 - vPct;
+
+  const col = pPct >= 70 ? '#6D1A2A' : pPct >= 40 ? '#9B5060' : '#4A0F1A';
+  setTimeout(() => {
+    document.getElementById('t-mercury').style.height = pPct + '%';
+    document.getElementById('t-mercury').style.backgroundColor = col;
+    document.getElementById('t-bulb').style.backgroundColor = col;
+    document.getElementById('bar-v').style.width = vPct + '%';
+    document.getElementById('bar-p').style.width = pPct + '%';
+    document.getElementById('pct-v').textContent = vPct + '%';
+    document.getElementById('pct-p').textContent = pPct + '%';
+  }, 200);
+
+  let title, sub, verdict, category, medInstruction, medWarning, pillCount, pillText;
+
+  if (vPct >= 70) {
+    category = 'Virtuoso';
+    title = 'Alma Virtuosa';
+    sub = 'Resistência ao Diabo confirmada. Seu sangue é puro demais para a nova igreja.';
+    verdict = `${currentName}, virtudes detectadas: ${vPct}% — vícios: ${pPct}%. Você manteve as antigas convenções mesmo sob pressão. O Diabo tentou, mas falhou. Machado de Assis aprovaria sua teimosia — com um sorriso irônico, é claro.`;
+    medInstruction = `Paciente: ${currentName}. Indicação: alma excessivamente virtuosa com baixa tolerância ao vício. Tome esta bala imediatamente. Dose única, via oral, sem culpa.`;
+    medWarning = '⚠ Efeito esperado: leve curiosidade sobre o lado proibido. Completamente normal. O Diabo considera isso um progresso.';
+    pillCount = 1; pillText = '1 comprimido (bala)';
+
+  } else if (pPct >= 70) {
+    category = 'Convertido';
+    title = 'Alma Convertida';
+    sub = 'Bem-vindo à nova igreja. O Diabo reservou seu lugar com muito prazer.';
+    verdict = `${currentName}, vícios detectados: ${pPct}% — virtudes: ${vPct}%. Você abraçou a nova doutrina com facilidade admirável. O Diabo está muito satisfeito. Cuidado: Machado de Assis adorava ironizar pessoas exatamente como você.`;
+    medInstruction = `Paciente: ${currentName}. Indicação: manutenção do nível de vício já elevado. Dose reforçada de Vicium Extremus — tome com entusiasmo e sem remorso. Remorso é uma virtude e virtudes são proibidas aqui.`;
+    medWarning = '⚠ Atenção: pode causar ironia machadiana aguda e vontade súbita de ser honesto. Em caso de honestidade involuntária, tome outra bala.';
+    pillCount = 1; pillText = '1 comprimido (bala)';
+  } else {
+    category = 'Contraditório';
+    title = 'Alma Contraditória';
+    sub = 'O resultado mais humano possível — exatamente o que o conto descreve.';
+    verdict = `${currentName}, virtudes: ${vPct}% — vícios: ${pPct}%. Você é a prova viva de que nenhuma doutrina domina completamente o ser humano. Isso frustra o Diabo, diverte Machado de Assis e confirma que você é perfeitamente imperfeito.`;
+    medInstruction = `Paciente: ${currentName}. Indicação: alma indefinida oscilando entre bem e mal sem conseguir escolher um lado. Dose intermediária de Vicium Extremus. O Diabo te aceita, mas com reservas filosóficas.`;
+    medWarning = '⚠ Contraindicação: evitar leitura de Machado de Assis logo após — pode causar crise existencial aguda e questionamentos sem resposta.';
+    pillCount = 1; pillText = '1 comprimido (bala)';
+  }
+
+  document.getElementById('r-title').textContent = title;
+  document.getElementById('r-sub').textContent = sub;
+  document.getElementById('verdict-text').textContent = verdict;
+  document.getElementById('med-instruction').textContent = medInstruction;
+  document.getElementById('med-warning').textContent = medWarning;
+  document.getElementById('pill-label').textContent = pillText;
+
+  const pillRow = document.getElementById('pill-row');
+  pillRow.innerHTML = '';
+  const pillWrap = document.createElement('div');
+  pillWrap.style.cssText = 'display:flex;gap:6px;';
+  for (let i = 0; i < 5; i++) {
+    const p = document.createElement('div');
+    p.className = 'pill' + (i < pillCount ? ' active' : '');
+    pillWrap.appendChild(p);
+  }
+  pillRow.appendChild(pillWrap);
+
+  const entry = { name: currentName, category, vPct, pPct, time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) };
+  history.push(entry);
+  try { localStorage.setItem('quiz_history', JSON.stringify(history)); } catch(e) {}
+
+  // salvar resultado para envio por email
+  currentResult = { name: currentName, title, verdict, vPct, pPct, category };
+  document.getElementById('email-input').value = '';
+  document.getElementById('email-status').style.display = 'none';
+  document.getElementById('email-btn').disabled = false;
+}
+
+async function sendEmail() {
+  const email = document.getElementById('email-input').value.trim();
+  const status = document.getElementById('email-status');
+  const btn = document.getElementById('email-btn');
+  if (!email || !email.includes('@')) {
+    status.textContent = 'Por favor, insira um e-mail válido.';
+    status.className = 'email-status err'; status.style.display = 'block'; return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  status.style.display = 'none';
+  try {
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      to_email:   email,
+      to_name:    currentResult.name,
+      resultado:  currentResult.title,
+      categoria:  currentResult.category,
+      virtudes:   currentResult.vPct + '%',
+      vicios:     currentResult.pPct + '%',
+      diagnostico: currentResult.verdict,
+    });
+    status.textContent = '✦ Resultado enviado com sucesso!';
+    status.className = 'email-status ok'; status.style.display = 'block';
+    btn.textContent = 'Enviado ✓';
+  } catch(err) {
+    status.textContent = 'Erro ao enviar. Verifique as configurações do EmailJS.';
+    status.className = 'email-status err'; status.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Enviar →';
+  }
+}
+
+function restart() {
+  currentName = '';
+  document.getElementById('result-sec').style.display = 'none';
+  document.getElementById('name-input').value = '';
+  document.getElementById('name-sec').style.display = 'block';
+}
+
+function openHistory() {
+  document.getElementById('history-overlay').classList.add('active');
+  document.getElementById('pwd-screen').style.display = 'block';
+  document.getElementById('history-screen').style.display = 'none';
+  document.getElementById('pwd-input').value = '';
+  document.getElementById('pwd-error').style.display = 'none';
+}
+function closeHistory() { document.getElementById('history-overlay').classList.remove('active'); }
+
+function checkPwd() {
+  if (document.getElementById('pwd-input').value === SENHA) {
+    document.getElementById('pwd-screen').style.display = 'none';
+    document.getElementById('history-screen').style.display = 'block';
+    renderHistory();
+  } else {
+    document.getElementById('pwd-error').style.display = 'block';
+  }
+}
+document.getElementById('pwd-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkPwd(); });
+
+function renderHistory() {
+  document.getElementById('h-total').textContent = history.length;
+  document.getElementById('h-virtuous').textContent = history.filter(e => e.category === 'Virtuoso').length;
+  document.getElementById('h-vice').textContent = history.filter(e => e.category === 'Convertido').length;
+  document.getElementById('h-mixed').textContent = history.filter(e => e.category === 'Contraditório').length;
+  const list = document.getElementById('history-list');
+  if (!history.length) { list.innerHTML = '<p class="h-empty">Nenhum exame realizado ainda.</p>'; return; }
+  list.innerHTML = '';
+  [...history].reverse().forEach(e => {
+    const el = document.createElement('div');
+    el.className = 'h-entry';
+    el.innerHTML = `<div><div class="h-name">${e.name}</div><div class="h-result">${e.category} · ${e.time}</div></div><div class="h-pcts">V ${e.vPct}% · P ${e.pPct}%</div>`;
+    list.appendChild(el);
+  });
+}
+
+function clearHistory() {
+  if (confirm('Apagar todo o histórico?')) {
+    history = [];
+    try { localStorage.setItem('quiz_history', JSON.stringify(history)); } catch(e) {}
+    renderHistory();
+  }
+}
+
+document.getElementById('history-overlay').addEventListener('click', function(e) { if (e.target === this) closeHistory(); });
+</script>
+</body>
+</html>
